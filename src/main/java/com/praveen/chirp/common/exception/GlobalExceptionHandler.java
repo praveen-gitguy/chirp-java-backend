@@ -14,6 +14,15 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private ResponseEntity<ApiErrorResponse> buildResponse(
+            HttpStatus status, String message, String path) {
+        ApiErrorResponse response = new ApiErrorResponse(
+                Instant.now(),
+                status.value(), status.getReasonPhrase(), message, path);
+        return ResponseEntity.status(status).body(response);
+    }
+
     @ExceptionHandler(DuplicateUsernameException.class)
     public ResponseEntity<ApiErrorResponse> handleDuplicateUsername(
             DuplicateUsernameException exception,
@@ -22,14 +31,6 @@ public class GlobalExceptionHandler {
                 HttpStatus.CONFLICT,
                 exception.getMessage(),
                 request.getRequestURI());
-    }
-
-    private ResponseEntity<ApiErrorResponse> buildResponse(
-            HttpStatus status, String message, String path) {
-        ApiErrorResponse response = new ApiErrorResponse(
-                Instant.now(),
-                status.value(), status.getReasonPhrase(), message, path);
-        return ResponseEntity.status(status).body(response);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
